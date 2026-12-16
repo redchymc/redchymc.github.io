@@ -56,7 +56,8 @@
                 </ul>
 
                 <h3>Reporting:</h3>
-                <p>Send any reports and include proof through our <a href="/contact/">Contact Section</a>
+                <p>Send any reports and include proof through our <a href="/contact/">Contact Section</a>.</p>
+            </div>
         </section>
     </main>
 	<script>
@@ -77,19 +78,25 @@
             'CONTACT': 'CONTACTO',
             'SHOP': 'TIENDA',
 
-            // Index
-            'PUBLIC SURVIVAL WORLD': 'MUNDO SURVIVAL PÚBLICO',
-            'Experience the minecraft survival gamemode as provided by Mojang.': 'Experimenta el modo supervivencia de Minecraft tal como lo creó Mojang.',
-            'CLICK TO COPY IP': 'HAZ CLIC PARA COPIAR IP',
-            'COPIED!': '¡COPIADA!',
-            'ONLINE': 'EN LÍNEA',
-            'OFFLINE': 'DESCONECTADO',
-            'CHECKING...': 'VERIFICANDO...',
-
-            // 404
-            "OOPS! THIS BLOCK DOESN'T EXIST.": '¡UPS! ESTE BLOQUE NO EXISTE.',
-            'The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.': 'La página que buscas pudo haber sido eliminada, cambió de nombre o no está disponible temporalmente.',
-            'Return to Home': 'Volver al Inicio'
+            // Terms page
+            'The server hosts the survival gamemode as provided by Mojang, an open ended sandbox, in which there are no inherent rules related to gameplay elements like PvP and griefing. This enables a chaotic and harsh world where players can fight and destroy whoever and whatever they wish if they choose.':
+                'El servidor aloja el modo supervivencia tal como lo ofrece Mojang, un sandbox abierto en el que no existen reglas inherentes sobre elementos de juego como el PvP o el griefing. Esto crea un mundo caótico y duro donde los jugadores pueden luchar y destruir a quien o lo que deseen si así lo eligen.',
+            'However, it does not in any way invite or incite players to be toxic or harassing beyond the game.':
+                'Sin embargo, esto de ninguna manera invita ni incita a los jugadores a ser tóxicos o acosar fuera del juego.',
+            'All players must follow the': 'Todos los jugadores deben seguir las',
+            'Minecraft Usage Guidelines': 'Directrices de Uso de Minecraft',
+            'and the': 'y los',
+            'Community Standards': 'Estándares de la Comunidad',
+            "Do not attempt to undermine the server's efforts to provide every player an equal and fair playing environment, through means such as abusing any exploit, bug or flawed game mechanic to cause server disruption or lag.":
+                'No intentes sabotear los esfuerzos del servidor por ofrecer a cada jugador un entorno justo y equitativo, ya sea abusando de algún exploit, bug o mecánica defectuosa para causar caídas o lag.',
+            'Chat and Community Guidelines:': 'Normas de Chat y Comunidad:',
+            'Do not flood the chat with repeated messages and spam.': 'No satures el chat con mensajes repetidos ni spam.',
+            'Do not automate any messages in the chat.': 'No automatices mensajes en el chat.',
+            'Do not engage in personal harassment or real-life threats.': 'No incurras en acoso personal ni amenazas en la vida real.',
+            'Do not create content relating to harmful ideas or hateful speech.': 'No crees contenido relacionado con ideas dañinas o discursos de odio.',
+            'Reporting:': 'Reportes:',
+            'Send any reports and include proof through our': 'Envía cualquier reporte e incluye pruebas a través de nuestra',
+            'Contact Section': 'Sección de Contacto'
         };
 
         function translateNode(root) {
@@ -98,21 +105,28 @@
             while ((node = walker.nextNode())) {
                 let text = node.nodeValue;
                 const trimmed = text.trim();
+                if (!trimmed) continue;
+
                 if (dict[trimmed]) {
                     node.nodeValue = text.replace(trimmed, dict[trimmed]);
-                } else if (text.includes('PLAYERS')) {
-                    node.nodeValue = text.replace('PLAYERS', 'JUGADORES');
+                } else if (dict[trimmed.toUpperCase()]) {
+                    node.nodeValue = text.replace(trimmed, dict[trimmed.toUpperCase()]);
                 }
             }
+
+            document.querySelectorAll('header nav a, .navbar a, .nav-link, .shop-btn').forEach(link => {
+                const key = link.textContent.trim().toUpperCase();
+                if (dict[key]) {
+                    link.textContent = dict[key];
+                }
+            });
         }
 
         translateNode(document.body);
 
-        // Mantiene traducido el estado del servidor cuando responde la API
         const observer = new MutationObserver(() => translateNode(document.body));
         observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 
-        // Muestra /es en la barra de direcciones sin recargar
         if (!window.location.pathname.startsWith('/es')) {
             const cleanPath = '/es' + (window.location.pathname === '/' ? '/' : window.location.pathname);
             window.history.replaceState(null, '', cleanPath);
