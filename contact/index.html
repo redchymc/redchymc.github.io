@@ -125,6 +125,67 @@
             </form>
         </section>
     </main>
+    <script>
+(function () {
+    const isEsPath = window.location.pathname.startsWith('/es')
+        || sessionStorage.getItem('force_lang') === 'es'
+        || document.cookie.includes('lang=es');
+    const isEsBrowser = (navigator.language || '').toLowerCase().startsWith('es');
+
+    if (isEsPath || isEsBrowser) {
+        document.documentElement.lang = 'es';
+
+        const dict = {
+            // Navbar
+            'HOME': 'INICIO',
+            'TERMS': 'TÉRMINOS',
+            'VOTE': 'VOTAR',
+            'CONTACT': 'CONTACTO',
+            'SHOP': 'TIENDA',
+
+            // Index
+            'PUBLIC SURVIVAL WORLD': 'MUNDO SURVIVAL PÚBLICO',
+            'Experience the minecraft survival gamemode as provided by Mojang.': 'Experimenta el modo supervivencia de Minecraft tal como lo creó Mojang.',
+            'CLICK TO COPY IP': 'HAZ CLIC PARA COPIAR IP',
+            'COPIED!': '¡COPIADA!',
+            'ONLINE': 'EN LÍNEA',
+            'OFFLINE': 'DESCONECTADO',
+            'CHECKING...': 'VERIFICANDO...',
+
+            // 404
+            "OOPS! THIS BLOCK DOESN'T EXIST.": '¡UPS! ESTE BLOQUE NO EXISTE.',
+            'The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.': 'La página que buscas pudo haber sido eliminada, cambió de nombre o no está disponible temporalmente.',
+            'Return to Home': 'Volver al Inicio'
+        };
+
+        function translateNode(root) {
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+            let node;
+            while ((node = walker.nextNode())) {
+                let text = node.nodeValue;
+                const trimmed = text.trim();
+                if (dict[trimmed]) {
+                    node.nodeValue = text.replace(trimmed, dict[trimmed]);
+                } else if (text.includes('PLAYERS')) {
+                    node.nodeValue = text.replace('PLAYERS', 'JUGADORES');
+                }
+            }
+        }
+
+        translateNode(document.body);
+
+        // Mantiene traducido el estado del servidor cuando responde la API
+        const observer = new MutationObserver(() => translateNode(document.body));
+        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+        // Muestra /es en la barra de direcciones sin recargar
+        if (!window.location.pathname.startsWith('/es')) {
+            const cleanPath = '/es' + (window.location.pathname === '/' ? '/' : window.location.pathname);
+            window.history.replaceState(null, '', cleanPath);
+        }
+    }
+})();
+</script>
 
 </body>
 </html>
