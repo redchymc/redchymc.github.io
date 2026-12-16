@@ -227,7 +227,7 @@
                 <div class="steps-list">
                     <span>1. Select a tier</span>
                     <span>•</span>
-                    <span>2. Type your exact Minecraft username (type a dot "." before if you are a bedrock user</span>
+                    <span>2. Type your exact Minecraft username (type a dot "." before if you are a bedrock user)</span>
                     <span>•</span>
                     <span>3. Pay via PayPal or Card</span>
                     <span>•</span>
@@ -270,7 +270,8 @@
                 'BUY NOW': 'COMPRAR AHORA',
                 'HOW IT WORKS': 'CÓMO FUNCIONA',
                 '1. Select a tier': '1. Elige un rango',
-                '2. Type your exact Minecraft username': '2. Escribe tu usuario exacto de Minecraft',
+                '2. Type your exact Minecraft username (type a dot "." before if you are a bedrock user)':
+                    '2. Escribe tu usuario exacto de Minecraft (pon un punto "." antes si eres de Bedrock)',
                 '3. Pay via PayPal or Card': '3. Paga con PayPal o Tarjeta',
                 '4. Receive perks in-game in 5–10 mins': '4. Recibe tus ventajas en el juego en 5–10 min'
             };
@@ -283,24 +284,33 @@
                     const trimmed = text.trim();
                     if (!trimmed) continue;
 
-                    if (dict[trimmed] !== undefined) {
+                    if (dict[trimmed] !== undefined && node.nodeValue !== text.replace(trimmed, dict[trimmed])) {
                         node.nodeValue = text.replace(trimmed, dict[trimmed]);
-                    } else if (dict[trimmed.toUpperCase()] !== undefined) {
+                    } else if (dict[trimmed.toUpperCase()] !== undefined && node.nodeValue !== text.replace(trimmed, dict[trimmed.toUpperCase()])) {
                         node.nodeValue = text.replace(trimmed, dict[trimmed.toUpperCase()]);
                     }
                 }
 
                 document.querySelectorAll('header nav a, .navbar a, .nav-link, .shop-btn, .buy-btn').forEach(el => {
                     const key = el.textContent.trim().toUpperCase();
-                    if (dict[key]) {
+                    if (dict[key] && el.textContent !== dict[key]) {
                         el.textContent = dict[key];
                     }
                 });
             }
 
-            translateNode(document.body);
+            let isTranslating = false;
+            const observer = new MutationObserver(() => {
+                if (isTranslating) return;
+                isTranslating = true;
+                translateNode(document.body);
+                isTranslating = false;
+            });
 
-            const observer = new MutationObserver(() => translateNode(document.body));
+            isTranslating = true;
+            translateNode(document.body);
+            isTranslating = false;
+
             observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 
             if (!window.location.pathname.startsWith('/es')) {
