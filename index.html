@@ -77,12 +77,13 @@
         const fullIp = "mc.redchy.com";
 
         ipBox.addEventListener('click', () => {
+            const isEs = document.documentElement.lang === 'es';
             navigator.clipboard.writeText(fullIp).then(() => {
-                copyStatus.innerText = "COPIED TO CLIPBOARD!";
+                copyStatus.innerText = isEs ? "¡COPIADA AL PORTAPAPELES!" : "COPIED TO CLIPBOARD!";
                 copyStatus.style.color = "#00ff00";
                 
                 setTimeout(() => {
-                    copyStatus.innerText = "CLICK TO COPY IP";
+                    copyStatus.innerText = isEs ? "HAZ CLIC PARA COPIAR IP" : "CLICK TO COPY IP";
                     copyStatus.style.color = "";
                 }, 2000);
             }).catch(err => {
@@ -91,26 +92,30 @@
         });
 
         async function fetchStatus() {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            const players = document.getElementById('player-count');
+            const isEs = document.documentElement.lang === 'es';
+
             try {
                 const res = await fetch('https://api.mcsrvstat.us/2/redchy.com');
                 const data = await res.json();
-                const dot = document.getElementById('status-dot');
-                const text = document.getElementById('status-text');
-                const players = document.getElementById('player-count');
 
-                if(data.online) {
+                if (data.online) {
                     dot.style.background = "#00ff00";
                     dot.style.boxShadow = "0 0 10px #00ff00";
-                    text.innerText = "ONLINE";
-                    players.innerText = `| ${data.players.online}/${data.players.max} PLAYERS`;
+                    text.innerText = isEs ? "EN LÍNEA" : "ONLINE";
+                    players.innerText = isEs
+                        ? `| ${data.players.online}/${data.players.max} JUGADORES`
+                        : `| ${data.players.online}/${data.players.max} PLAYERS`;
                 } else {
                     dot.style.background = "#ff0000";
                     dot.style.boxShadow = "none";
-                    text.innerText = "OFFLINE";
+                    text.innerText = isEs ? "DESCONECTADO" : "OFFLINE";
                     players.innerText = "";
                 }
-            } catch (e) { 
-                text.innerText = "ERROR"; 
+            } catch (e) {
+                text.innerText = "ERROR";
             }
         }
 
@@ -139,15 +144,12 @@
             'PUBLIC SURVIVAL WORLD': 'MUNDO SURVIVAL PÚBLICO',
             'Experience the minecraft survival gamemode as provided by Mojang.': 'Experimenta el modo supervivencia de Minecraft tal como lo creó Mojang.',
             'CLICK TO COPY IP': 'HAZ CLIC PARA COPIAR IP',
+            'COPIED TO CLIPBOARD!': '¡COPIADA AL PORTAPAPELES!',
             'COPIED!': '¡COPIADA!',
             'ONLINE': 'EN LÍNEA',
             'OFFLINE': 'DESCONECTADO',
-            'CHECKING...': 'VERIFICANDO...',
-
-            // 404
-            "OOPS! THIS BLOCK DOESN'T EXIST.": '¡UPS! ESTE BLOQUE NO EXISTE.',
-            'The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.': 'La página que buscas pudo haber sido eliminada, cambió de nombre o no está disponible temporalmente.',
-            'Return to Home': 'Volver al Inicio'
+            'QUERYING...': 'CONSULTANDO...',
+            'CHECKING...': 'VERIFICANDO...'
         };
 
         function translateNode(root) {
@@ -156,21 +158,30 @@
             while ((node = walker.nextNode())) {
                 let text = node.nodeValue;
                 const trimmed = text.trim();
+                if (!trimmed) continue;
+
                 if (dict[trimmed]) {
                     node.nodeValue = text.replace(trimmed, dict[trimmed]);
-                } else if (text.includes('PLAYERS')) {
-                    node.nodeValue = text.replace('PLAYERS', 'JUGADORES');
+                } else if (dict[trimmed.toUpperCase()]) {
+                    node.nodeValue = text.replace(trimmed, dict[trimmed.toUpperCase()]);
+                } else if (text.toUpperCase().includes('PLAYERS')) {
+                    node.nodeValue = text.replace(/PLAYERS/gi, 'JUGADORES');
                 }
             }
+
+            document.querySelectorAll('header nav a, .navbar a, .nav-link, .shop-btn').forEach(link => {
+                const key = link.textContent.trim().toUpperCase();
+                if (dict[key]) {
+                    link.textContent = dict[key];
+                }
+            });
         }
 
         translateNode(document.body);
 
-        // Mantiene traducido el estado del servidor cuando responde la API
         const observer = new MutationObserver(() => translateNode(document.body));
         observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 
-        // Muestra /es en la barra de direcciones sin recargar
         if (!window.location.pathname.startsWith('/es')) {
             const cleanPath = '/es' + (window.location.pathname === '/' ? '/' : window.location.pathname);
             window.history.replaceState(null, '', cleanPath);
