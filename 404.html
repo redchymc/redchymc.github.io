@@ -16,7 +16,8 @@
     if (window.location.pathname.startsWith('/es')) {
         document.cookie = "lang=es; path=/; max-age=86400; SameSite=Lax";
         sessionStorage.setItem('force_lang', 'es');
-        window.location.replace('/');
+        const targetPath = window.location.pathname.replace(/^\/es/, '') || '/';
+        window.location.replace(targetPath);
     }
     </script>
 </head>
@@ -89,21 +90,30 @@
             while ((node = walker.nextNode())) {
                 let text = node.nodeValue;
                 const trimmed = text.trim();
+                if (!trimmed) continue;
+
                 if (dict[trimmed]) {
                     node.nodeValue = text.replace(trimmed, dict[trimmed]);
-                } else if (text.includes('PLAYERS')) {
-                    node.nodeValue = text.replace('PLAYERS', 'JUGADORES');
+                } else if (dict[trimmed.toUpperCase()]) {
+                    node.nodeValue = text.replace(trimmed, dict[trimmed.toUpperCase()]);
+                } else if (text.toUpperCase().includes('PLAYERS')) {
+                    node.nodeValue = text.replace(/PLAYERS/gi, 'JUGADORES');
                 }
             }
+
+            document.querySelectorAll('header nav a, .navbar a, .nav-link, .shop-btn').forEach(link => {
+                const key = link.textContent.trim().toUpperCase();
+                if (dict[key]) {
+                    link.textContent = dict[key];
+                }
+            });
         }
 
         translateNode(document.body);
 
-        // Mantiene traducido el estado del servidor cuando responde la API
         const observer = new MutationObserver(() => translateNode(document.body));
         observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 
-        // Muestra /es en la barra de direcciones sin recargar
         if (!window.location.pathname.startsWith('/es')) {
             const cleanPath = '/es' + (window.location.pathname === '/' ? '/' : window.location.pathname);
             window.history.replaceState(null, '', cleanPath);
