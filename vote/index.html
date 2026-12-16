@@ -130,19 +130,20 @@
             'CONTACT': 'CONTACTO',
             'SHOP': 'TIENDA',
 
-            // Index
-            'PUBLIC SURVIVAL WORLD': 'MUNDO SURVIVAL PÚBLICO',
-            'Experience the minecraft survival gamemode as provided by Mojang.': 'Experimenta el modo supervivencia de Minecraft tal como lo creó Mojang.',
-            'CLICK TO COPY IP': 'HAZ CLIC PARA COPIAR IP',
-            'COPIED!': '¡COPIADA!',
-            'ONLINE': 'EN LÍNEA',
-            'OFFLINE': 'DESCONECTADO',
-            'CHECKING...': 'VERIFICANDO...',
-
-            // 404
-            "OOPS! THIS BLOCK DOESN'T EXIST.": '¡UPS! ESTE BLOQUE NO EXISTE.',
-            'The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.': 'La página que buscas pudo haber sido eliminada, cambió de nombre o no está disponible temporalmente.',
-            'Return to Home': 'Volver al Inicio'
+            // Vote page
+            'VOTE FOR REDCHY': 'VOTA POR REDCHY',
+            'Support the server daily by voting on lists.': 'Apoya el servidor cada día votando en las listas.',
+            'LIST #1': 'LISTA #1',
+            'LIST #2': 'LISTA #2',
+            'LIST #3': 'LISTA #3',
+            'CLICK TO VOTE': 'HAZ CLIC PARA VOTAR',
+            'Notice:': 'Aviso:',
+            'For the moment we don´t have prices.': 'Por el momento no tenemos recompensas/precios.',
+            "For the moment we don't have prices.": 'Por el momento no tenemos recompensas/precios.',
+            "It is used solely to provide extra support to the server's visibility.": 'Se usa únicamente para dar apoyo extra a la visibilidad del servidor.',
+            'Only use it if you want to provide': 'Úsalo solo si quieres dar',
+            'extra support': 'apoyo extra',
+            'to the community.': 'a la comunidad.'
         };
 
         function translateNode(root) {
@@ -151,21 +152,28 @@
             while ((node = walker.nextNode())) {
                 let text = node.nodeValue;
                 const trimmed = text.trim();
+                if (!trimmed) continue;
+
                 if (dict[trimmed]) {
                     node.nodeValue = text.replace(trimmed, dict[trimmed]);
-                } else if (text.includes('PLAYERS')) {
-                    node.nodeValue = text.replace('PLAYERS', 'JUGADORES');
+                } else if (dict[trimmed.toUpperCase()]) {
+                    node.nodeValue = text.replace(trimmed, dict[trimmed.toUpperCase()]);
                 }
             }
+
+            document.querySelectorAll('header nav a, .navbar a, .nav-link, .shop-btn').forEach(link => {
+                const key = link.textContent.trim().toUpperCase();
+                if (dict[key]) {
+                    link.textContent = dict[key];
+                }
+            });
         }
 
         translateNode(document.body);
 
-        // Mantiene traducido el estado del servidor cuando responde la API
         const observer = new MutationObserver(() => translateNode(document.body));
         observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 
-        // Muestra /es en la barra de direcciones sin recargar
         if (!window.location.pathname.startsWith('/es')) {
             const cleanPath = '/es' + (window.location.pathname === '/' ? '/' : window.location.pathname);
             window.history.replaceState(null, '', cleanPath);
